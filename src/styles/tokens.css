@@ -1,0 +1,23 @@
+/* Canvas drawings repeat some of these in shared/palette.ts. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0e1615);
+  --panel: light-dark(#f1f5f4, #16201f);
+  --field: light-dark(#ffffff, #0e1615);
+  --ink: light-dark(#14211f, #e3ebe9);
+  --muted: light-dark(#4b5b59, #a8b8b5);
+  --rule: light-dark(#d5dedc, #2c3a38);
+  --outline: light-dark(#6d7d7b, #82938f);
+  --primary: light-dark(#1f5c66, #8ed1dc);
+  --on-primary: light-dark(#ffffff, #04252b);
+  --primary-soft: light-dark(#dceff2, #1d434a);
+  --accent: light-dark(#8a4b00, #ffb870);
+  --error: light-dark(#b3261e, #ffb4ab);
+  --error-soft: light-dark(#fce8e6, #481814);
+  --warning: light-dark(#8a4b00, #ffb870);
+
+  --font: Barlow, system-ui, sans-serif;
+  --font-heading: 'Barlow Condensed', Barlow, system-ui, sans-serif;
+  --radius: 6px;
+  --header: 60px;
+}
