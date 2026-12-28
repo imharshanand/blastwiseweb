@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import {
   analyseBlastParameters,
   blastParameterKeys,
+  designHole,
   mapBlastParameters,
   type BlastParameters,
 } from '.';
@@ -56,6 +57,17 @@ test('values that do not fit together are explained', () => {
   });
   expect(parameters({ ...full, rockDensity: 2700 }).mass).toEqual({
     problem: 'Density of rock is too high. Enter it in t/m³, for example 2.7.',
+  });
+});
+
+test('the specific charge matches the calculator and needs no hole diameter', () => {
+  const { specificCharge } = designHole(full);
+  const near = { value: expect.closeTo(specificCharge, 12) as number };
+  expect(parameters(full).specificCharge).toEqual(near);
+  expect(parameters({ ...full, holeDiameterMm: null }).specificCharge).toEqual(near);
+  expect(parameters({ ...full, burden: null }).specificCharge).toBeNull();
+  expect(parameters({ ...full, burden: 0 }).specificCharge).toEqual({
+    problem: 'Burden must be greater than 0.',
   });
 });
 

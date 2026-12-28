@@ -127,7 +127,7 @@ function parameterTable(parameters: BlastParameters): ReportTable {
       ...result('Calculated explosive per hole', results.charge, 'kg'),
       ...result('Volume of rock per hole', results.volume, 'm³'),
       ...result('Rock per hole', results.mass, 't'),
-      ...result('Specific charge', results.specificCharge, 'kg/m³'),
+      ...result('Specific charge factor', results.specificCharge, 'kg/m³'),
     ],
   };
 }

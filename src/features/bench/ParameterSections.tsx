@@ -49,7 +49,6 @@ export function ParameterSections() {
           ).map(field)}
         </div>
         <Result label="Hole depth" unit="m" result={results.holeDepth} />
-        <Result label="Specific charge" unit="kg/m³" result={results.specificCharge} />
         <p className="muted">For vertical holes with one explosive. Boosters are not included.</p>
       </Section>
 
@@ -95,6 +94,15 @@ export function ParameterSections() {
       <Section title="Density of rock">
         {field('rockDensity')}
         <Result label="Rock per hole" unit="t" result={results.mass} />
+      </Section>
+
+      <Section title="Specific charge factor">
+        <Result
+          label="Explosive per m³ of rock"
+          unit="kg/m³"
+          result={results.specificCharge}
+          missing="Needs the explosive per hole and the volume of rock."
+        />
       </Section>
     </>
   );

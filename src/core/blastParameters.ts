@@ -1,5 +1,5 @@
 import { BlastInputError, requireNonNegative, requirePositive } from './errors';
-import { chargePerHole, designHole, linearChargeDensity, rockMass, rockVolume } from './formulas';
+import { chargePerHole, linearChargeDensity, rockMass, rockVolume } from './formulas';
 import type { JsonObject, JsonReader } from './json';
 
 /** Every parameter with the name used in messages. Lengths in metres. */
@@ -57,7 +57,7 @@ export type BlastResult = { readonly value: number } | { readonly problem: strin
 export interface BlastParameterAnalysis {
   /** Drilled depth, m. */
   readonly holeDepth: BlastResult;
-  /** kg/m³. */
+  /** Explosive per volume of rock, kg/m³. */
   readonly specificCharge: BlastResult;
   /** kg/m. */
   readonly linearDensity: BlastResult;
@@ -67,6 +67,13 @@ export interface BlastParameterAnalysis {
   readonly volume: BlastResult;
   /** Rock broken per hole, t. */
   readonly mass: BlastResult;
+}
+
+/** Passes on what is wrong with either result, or null while one is missing. */
+function ratio(top: BlastResult, bottom: BlastResult): BlastResult {
+  if (top && 'problem' in top) return top;
+  if (bottom && 'problem' in bottom) return bottom;
+  return top && bottom && { value: top.value / bottom.value };
 }
 
 /**
@@ -110,20 +117,19 @@ export function analyseBlastParameters(parameters: BlastParameters): BlastParame
     return linearChargeDensity(v);
   });
   const fitting = Number.isNaN(holeDiameterMm) ? null : linearDensity;
+  const charge =
+    fitting && 'value' in fitting
+      ? using([...depth, ...uncharged], (v) =>
+          chargePerHole({ ...v, linearDensity: fitting.value }),
+        )
+      : fitting;
+  const volume = using(block, volumeOf);
   return {
     holeDepth: using(depth, (v) => v.benchHeight + v.subgrade),
-    specificCharge: using(
-      ['holeDiameterMm', ...explosive, ...block, ...depth, ...uncharged],
-      (v) => designHole(v).specificCharge,
-    ),
+    specificCharge: ratio(charge, volume),
     linearDensity: fitting,
-    charge:
-      fitting && 'value' in fitting
-        ? using([...depth, ...uncharged], (v) =>
-            chargePerHole({ ...v, linearDensity: fitting.value }),
-          )
-        : fitting,
-    volume: using(block, volumeOf),
+    charge,
+    volume,
     mass: using([...block, 'rockDensity'], (v) =>
       rockMass({ volume: volumeOf(v), densityTm3: v.rockDensity }),
     ),
