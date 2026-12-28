@@ -58,3 +58,21 @@ test('values that do not fit together are explained', () => {
     problem: 'Density of rock is too high. Enter it in t/m³, for example 2.7.',
   });
 });
+
+test('an unreadable entry withholds what depends on it, and is never taken as 0', () => {
+  for (const key of ['subgrade', 'deck', 'stemming', 'holeDiameterMm'] as const) {
+    const result = parameters({ ...full, [key]: NaN });
+    expect(result.charge, key).toBeNull();
+    expect(result.specificCharge, key).toBeNull();
+    expect(result.volume, key).toEqual({ value: 120 });
+  }
+  expect(parameters({ ...full, subgrade: NaN }).holeDepth).toBeNull();
+});
+
+test('a zero is reported under the name of its own field', () => {
+  const problem = (name: string) => ({ problem: `${name} must be greater than 0.` });
+  expect(parameters({ ...full, burden: 0 }).volume).toEqual(problem('Burden'));
+  expect(parameters({ ...full, spacing: 0 }).mass).toEqual(problem('Spacing'));
+  expect(parameters({ ...full, benchHeight: 0 }).holeDepth).toEqual(problem('Bench height'));
+  expect(parameters({ ...full, holeDiameterMm: 0 }).charge).toEqual(problem('Hole diameter'));
+});

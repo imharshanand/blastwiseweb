@@ -86,9 +86,9 @@ export function benchFormFrom(design: BenchDesign): BenchForm {
 
 export const useBenchDesigner = createDesigner(emptyBenchForm());
 
-/** The parameters typed so far. Fields that do not hold a number count as missing. */
+/** The parameters typed so far: null when empty, NaN when not a number. */
 export const readParameters = (texts: BenchForm['parameters']): BlastParameters =>
-  mapBlastParameters((key) => parseNumber(texts[key]));
+  mapBlastParameters((key) => (texts[key] === '' ? null : (parseNumber(texts[key]) ?? NaN)));
 
 /** Either the finished layout or why there is none, so nothing outdated shows. */
 export type BenchResult =

@@ -136,6 +136,9 @@ test('bench: blast design parameters come first, feed the charge and are saved',
   for (const result of ['11 m', '9.425 kg/m', '75.398 kg', '120 m³', '300 t', '0.628 kg/m³']) {
     await expect(page.getByText(result, { exact: true })).toBeVisible();
   }
+  await page.getByLabel('Subgrade').fill('1m');
+  await expect(page.getByRole('button', { name: /^Use .* kg/ })).toHaveCount(0);
+  await page.getByLabel('Subgrade').fill('1');
   await page.getByRole('button', { name: 'Use 75.398 kg' }).click();
   await expect(page.getByLabel('Charge per hole')).toHaveValue('75.398');
   const report = await exported(page, 'Download report (PDF)');

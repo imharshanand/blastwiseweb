@@ -32,13 +32,15 @@ export const mapBlastParameters = <T>(value: (key: BlastParameter) => T) =>
     T
   >;
 
+const check = (key: BlastParameter, value: number) =>
+  (mayBeZero.includes(key) ? requireNonNegative : requirePositive)(value, names[key]);
+
 /** Checks each value on its own. Null when nothing is entered. */
 export function checkBlastParameters(parameters: BlastParameters | null): BlastParameters | null {
   if (!parameters || blastParameterKeys.every((key) => parameters[key] === null)) return null;
   return mapBlastParameters((key) => {
     const value = parameters[key];
-    if (value === null) return null;
-    return (mayBeZero.includes(key) ? requireNonNegative : requirePositive)(value, names[key]);
+    return value === null ? null : check(key, value);
   });
 }
 
@@ -67,16 +69,22 @@ export interface BlastParameterAnalysis {
   readonly mass: BlastResult;
 }
 
-/** Each result needs only its own inputs. Subgrade and deck count as 0 when missing. */
+/**
+ * Each result needs only its own inputs. Subgrade and deck count as 0 when
+ * missing. NaN stands for an entry that cannot be read: results that depend on it
+ * are withheld, because taking it as missing would give a wrong charge.
+ */
 export function analyseBlastParameters(parameters: BlastParameters): BlastParameterAnalysis {
   const all = { ...parameters, subgrade: parameters.subgrade ?? 0, deck: parameters.deck ?? 0 };
   const using = <K extends BlastParameter>(
     keys: readonly K[],
-    compute: (values: Record<K | 'subgrade' | 'deck', number>) => number,
+    compute: (values: Record<K, number>) => number,
   ): BlastResult => {
-    if (keys.some((key) => all[key] === null)) return null;
+    if (keys.some((key) => all[key] === null || Number.isNaN(all[key]))) return null;
+    const values = all as Record<K, number>;
     try {
-      return { value: compute(all as Record<K | 'subgrade' | 'deck', number>) };
+      for (const key of keys) check(key, values[key]);
+      return { value: compute(values) };
     } catch (error) {
       if (error instanceof BlastInputError) return { problem: error.message };
       throw error;
@@ -85,27 +93,36 @@ export function analyseBlastParameters(parameters: BlastParameters): BlastParame
 
   const explosive = ['chargeDiameterMm', 'densityGcc'] as const;
   const block = ['burden', 'spacing', 'benchHeight'] as const;
-  const hole = ['holeDiameterMm', ...explosive, ...block, 'stemming'] as const;
+  const depth = ['benchHeight', 'subgrade'] as const;
+  const uncharged = ['deck', 'stemming'] as const;
   const volumeOf = (v: Record<(typeof block)[number], number>) =>
     rockVolume({ length: v.burden, width: v.spacing, height: v.benchHeight });
 
-  // Without a hole diameter the charge is still known; with one, it must fit.
-  const fits = (chargeDiameterMm: number) => {
-    if (all.holeDiameterMm !== null && chargeDiameterMm > all.holeDiameterMm) {
-      throw new BlastInputError('Explosive diameter cannot be larger than the hole diameter.');
+  // The charge is known without a hole diameter, but must fit one that is entered.
+  const { holeDiameterMm } = parameters;
+  const linearDensity = using(explosive, (v) => {
+    if (holeDiameterMm !== null) {
+      check('holeDiameterMm', holeDiameterMm);
+      if (v.chargeDiameterMm > holeDiameterMm) {
+        throw new BlastInputError('Explosive diameter cannot be larger than the hole diameter.');
+      }
     }
-  };
+    return linearChargeDensity(v);
+  });
+  const fitting = Number.isNaN(holeDiameterMm) ? null : linearDensity;
   return {
-    holeDepth: using(['benchHeight'], (v) => v.benchHeight + v.subgrade),
-    specificCharge: using(hole, (v) => designHole(v).specificCharge),
-    linearDensity: using(explosive, (v) => {
-      fits(v.chargeDiameterMm);
-      return linearChargeDensity(v);
-    }),
-    charge: using([...explosive, 'benchHeight', 'stemming'], (v) => {
-      fits(v.chargeDiameterMm);
-      return chargePerHole({ ...v, linearDensity: linearChargeDensity(v) });
-    }),
+    holeDepth: using(depth, (v) => v.benchHeight + v.subgrade),
+    specificCharge: using(
+      ['holeDiameterMm', ...explosive, ...block, ...depth, ...uncharged],
+      (v) => designHole(v).specificCharge,
+    ),
+    linearDensity: fitting,
+    charge:
+      fitting && 'value' in fitting
+        ? using([...depth, ...uncharged], (v) =>
+            chargePerHole({ ...v, linearDensity: fitting.value }),
+          )
+        : fitting,
     volume: using(block, volumeOf),
     mass: using([...block, 'rockDensity'], (v) =>
       rockMass({ volume: volumeOf(v), densityTm3: v.rockDensity }),

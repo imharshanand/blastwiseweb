@@ -13,6 +13,7 @@ import {
   emptyBenchForm,
   exampleBenchForm,
   readBenchForm,
+  readParameters,
   type BenchForm,
 } from './bench/benchForm';
 import { benchPaint, holeAt } from './bench/benchDrawing';
@@ -57,6 +58,15 @@ test('a bench layout says what is missing or wrong', () => {
   });
   expect(bench({ charge: '-4' })).toMatchObject({
     problem: 'Charge per hole must be a number.',
+    wrong: true,
+  });
+});
+
+test('typed parameters keep empty and unreadable apart', () => {
+  const texts = { ...emptyBenchForm().parameters, burden: '3', subgrade: '1m' };
+  expect(readParameters(texts)).toMatchObject({ burden: 3, subgrade: NaN, deck: null });
+  expect(bench({ parameters: texts })).toMatchObject({
+    problem: 'Subgrade must be a number.',
     wrong: true,
   });
 });

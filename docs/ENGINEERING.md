@@ -39,8 +39,9 @@ Intended differences:
 Rock per hole was added to the site on 28 December 2026 and is not in the app. It
 follows from the definition of density.
 
-The others were last reviewed on 26 December 2026: each one was derived again from its units, and
-the charge formulas matched a separate SI calculation on 100,000 random holes.
+The others were last reviewed on 26 December 2026: each one was derived again
+from its units, and the charge formulas matched a separate SI calculation on
+100,000 random holes.
 
 ## Tunnel rounds
 
