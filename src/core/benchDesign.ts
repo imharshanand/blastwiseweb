@@ -1,4 +1,10 @@
 import {
+  blastParametersFromJson,
+  blastParametersToJson,
+  checkBlastParameters,
+  type BlastParameters,
+} from './blastParameters';
+import {
   analyseDelays,
   delayPlanFromJson,
   delayPlanToJson,
@@ -20,6 +26,8 @@ import { markValidated, type Validated } from './validated';
  */
 export interface BenchDesignInput {
   plan: DelayPlan;
+  /** Geometry and explosive of one hole, or null if none was entered. */
+  parameters: BlastParameters | null;
   /** kg, the same in every hole. */
   chargePerHole: number | null;
   /** From the nearest hole to the structure, m. */
@@ -48,6 +56,7 @@ export function createBenchDesign(input: BenchDesignInput): BenchDesign {
   }
   return markValidated({
     ...input,
+    parameters: checkBlastParameters(input.parameters),
     limitSource: input.velocityLimit === null ? null : input.limitSource,
   });
 }
@@ -58,6 +67,7 @@ export function benchDesignFromJson(json: unknown): BenchDesign {
   if (reader.get('version') !== 1) throw unsupportedLayout();
   return createBenchDesign({
     plan: delayPlanFromJson(reader.get('plan')),
+    parameters: blastParametersFromJson(reader.optionalObject('blastParameters')),
     chargePerHole: reader.optionalNumber('chargePerHoleKg'),
     distance: reader.optionalNumber('distanceM'),
     siteK: reader.optionalNumber('siteK'),
@@ -76,6 +86,8 @@ export const benchDesignToJson = (design: BenchDesign): JsonObject => ({
   siteB: design.siteB,
   velocityLimitMmS: design.velocityLimit,
   limitSource: design.limitSource,
+  // Left out when unused, so that such files stay the same as the mobile app's.
+  ...(design.parameters && { blastParameters: blastParametersToJson(design.parameters) }),
 });
 
 /** Firing times, charges and predicted vibration of a bench design. */

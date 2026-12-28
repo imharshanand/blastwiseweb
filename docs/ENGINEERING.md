@@ -18,10 +18,11 @@ This shows that the two agree. It does not show that a formula suits a site.
 
 Intended differences:
 
-| Mobile app                                      | Site                                  | Reason                                  |
-| ----------------------------------------------- | ------------------------------------- | --------------------------------------- |
-| Drops characters that do not belong in a number | Rejects the entry                     | Otherwise pasting `1e5` would become 15 |
-| Designs stay on the phone                       | Can be exported and imported as files | Browser storage is easily cleared       |
+| Mobile app                                      | Site                                  | Reason                                     |
+| ----------------------------------------------- | ------------------------------------- | ------------------------------------------ |
+| Drops characters that do not belong in a number | Rejects the entry                     | Otherwise pasting `1e5` would become 15    |
+| Bench layouts hold no hole geometry             | Can hold blast design parameters      | They sit beside the pattern they belong to |
+| Designs stay on the phone                       | Can be exported and imported as files | Browser storage is easily cleared          |
 
 ## Formulas
 
@@ -32,9 +33,13 @@ Intended differences:
 | Explosive per hole (kg)       | (bench height + subgrade − stemming − deck) × linear charge density |
 | Volume per hole (m³)          | burden × spacing × bench height                                     |
 | Specific charge (kg/m³)       | explosive per hole ÷ volume per hole                                |
+| Rock per hole (t)             | volume per hole × density of rock, in t/m³                          |
 | Peak particle velocity (mm/s) | K × (D ÷ √Q)^−b                                                     |
 
-Last reviewed on 26 December 2026: each one was derived again from its units, and
+Rock per hole was added to the site on 28 December 2026 and is not in the app. It
+follows from the definition of density.
+
+The others were last reviewed on 26 December 2026: each one was derived again from its units, and
 the charge formulas matched a separate SI calculation on 100,000 random holes.
 
 ## Tunnel rounds

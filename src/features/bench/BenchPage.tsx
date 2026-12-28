@@ -36,7 +36,10 @@ export function BenchPage() {
           message={result.problem}
           wrong={result.wrong}
           onExample={
-            form.holes === '' && form.within === '' ? () => startNew(exampleBenchForm()) : null
+            // Never replaces typed values.
+            [form.holes, form.within, ...Object.values(form.parameters)].every((t) => t === '')
+              ? () => startNew(exampleBenchForm())
+              : null
           }
         />
       )}

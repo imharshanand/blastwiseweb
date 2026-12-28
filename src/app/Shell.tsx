@@ -8,8 +8,8 @@ import { DialogHost } from '../shared/dialogs';
 import { pages, pageTitle } from './pages';
 
 const tabs = [
-  { to: '/calculators', icon: Calculator, label: 'Calculators', section: '/calculators' },
   { to: '/layout/bench', icon: Grid3x3, label: 'Layouts', section: '/layout' },
+  { to: '/calculators', icon: Calculator, label: 'Calculators', section: '/calculators' },
   { to: '/reference', icon: BookOpen, label: 'Reference', section: '/reference' },
   { to: '/about', icon: Info, label: 'About', section: '/about' },
 ];

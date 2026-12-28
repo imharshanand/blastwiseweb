@@ -1,6 +1,15 @@
-import { isMiddle, rowCount, type BenchAnalysis, type DelayAnalysis } from '../../core';
+import {
+  analyseBlastParameters,
+  blastParameterKeys,
+  isMiddle,
+  rowCount,
+  type BenchAnalysis,
+  type BlastParameters,
+  type BlastResult,
+  type DelayAnalysis,
+} from '../../core';
 import type { DrawingExport, ExportFrame } from '../../shared/drawingExport';
-import { counted, exact, kilograms } from '../../shared/format';
+import { counted, exact, kilograms, trimmed } from '../../shared/format';
 import { lightPalette, type Palette } from '../../shared/palette';
 import type { Report, ReportTable } from '../../shared/report';
 import { benchPaint, benchSize } from './benchDrawing';
@@ -8,6 +17,7 @@ import {
   chargeText,
   millimetresPerSecond,
   overlapText,
+  parameterFields,
   startNames,
   vibrationNote,
   vibrationText,
@@ -97,6 +107,31 @@ export function benchDrawingExport(analysis: BenchAnalysis, palette: Palette): D
 /** Columns of firing times that fit across a page. */
 const timesPerTable = 12;
 
+function parameterTable(parameters: BlastParameters): ReportTable {
+  const results = analyseBlastParameters(parameters);
+  const result = (name: string, value: BlastResult, unit: string) =>
+    value === null
+      ? []
+      : [[name, 'value' in value ? `${trimmed(value.value)} ${unit}` : value.problem]];
+  return {
+    title: 'Blast design parameters',
+    headers: null,
+    rows: [
+      ...blastParameterKeys.flatMap((key) => {
+        const value = parameters[key];
+        const { label, unit } = parameterFields[key];
+        return value === null ? [] : [[label, `${exact(value)} ${unit}`]];
+      }),
+      ...result('Hole depth', results.holeDepth, 'm'),
+      ...result('Linear charge density', results.linearDensity, 'kg/m'),
+      ...result('Calculated explosive per hole', results.charge, 'kg'),
+      ...result('Volume of rock per hole', results.volume, 'm³'),
+      ...result('Rock per hole', results.mass, 't'),
+      ...result('Specific charge', results.specificCharge, 'kg/m³'),
+    ],
+  };
+}
+
 /** Always in light colours, because it is printed on white. */
 export function benchReport(analysis: BenchAnalysis): Report {
   const { design, delays } = analysis;
@@ -126,6 +161,7 @@ export function benchReport(analysis: BenchAnalysis): Report {
     drawings: [drawing],
     warnings: drawing.warnings,
     tables: [
+      ...(design.parameters ? [parameterTable(design.parameters)] : []),
       {
         title: 'Inputs',
         headers: null,

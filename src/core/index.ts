@@ -1,4 +1,5 @@
 export * from './benchDesign';
+export * from './blastParameters';
 export * from './delayPlan';
 export { BlastInputError } from './errors';
 export * from './formulas';

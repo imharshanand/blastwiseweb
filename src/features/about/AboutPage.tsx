@@ -1,33 +1,6 @@
-import { ExternalLink } from 'lucide-react';
-
 import { BrandMark } from '../../shared/BrandMark';
 import { DisclaimerList } from '../../shared/DisclaimerList';
 import { PageHeader, Section } from '../../shared/layout';
-
-const people = [
-  {
-    name: 'Dr Narayan K Bhagat',
-    initials: 'NB',
-    role: 'Project lead',
-    summary: 'Blasting and rock engineering specialist, PhD',
-    highlights: [
-      'Assistant Professor, AcSIR',
-      'Author of Principles & Practices of Rock Blasting',
-      'Policy contributor, DGMS Circular 9/26',
-      'Blasting expert, KHPL Bhutan',
-      'MEAI-SCCL Award 2023',
-    ],
-    linkedIn: 'https://www.linkedin.com/in/dr-narayan-k-bhagat-12043567/',
-  },
-  {
-    name: 'Harsh Anand',
-    initials: 'HA',
-    role: 'App developer',
-    summary: 'Machine Learning Engineer',
-    highlights: [],
-    linkedIn: 'https://www.linkedin.com/in/imharshanand/',
-  },
-];
 
 export function AboutPage() {
   return (
@@ -54,33 +27,6 @@ export function AboutPage() {
           After the first visit the site also works without a connection. What you type stays in
           your browser and is not sent anywhere.
         </p>
-      </Section>
-      <Section title="Meet the team">
-        <p>Blasting expertise and software, working together.</p>
-        <ul className="people">
-          {people.map((person) => (
-            <li key={person.name}>
-              <span className="avatar" aria-hidden="true">
-                {person.initials}
-              </span>
-              <div>
-                <h3>{person.name}</h3>
-                <p className="role">{person.role}</p>
-                <p>{person.summary}</p>
-                {person.highlights.length > 0 && (
-                  <ul className="bullets">
-                    {person.highlights.map((highlight) => (
-                      <li key={highlight}>{highlight}</li>
-                    ))}
-                  </ul>
-                )}
-                <a href={person.linkedIn} target="_blank" rel="noreferrer">
-                  {person.name} on LinkedIn <ExternalLink size={14} aria-hidden="true" />
-                </a>
-              </div>
-            </li>
-          ))}
-        </ul>
       </Section>
       <Section title="Disclaimer">
         <DisclaimerList />

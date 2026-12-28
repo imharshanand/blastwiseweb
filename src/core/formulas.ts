@@ -9,6 +9,19 @@ export function rockVolume(v: { length: number; width: number; height: number })
   );
 }
 
+/** Highest rock density accepted, t/m³, to catch kg/m³ typed by mistake. */
+const maxRockDensity = 10;
+
+/** Mass of rock in t, from its volume in m³ and its density in t/m³. */
+export function rockMass(v: { volume: number; densityTm3: number }): number {
+  requirePositive(v.volume, 'Volume');
+  requirePositive(v.densityTm3, 'Density of rock');
+  if (v.densityTm3 > maxRockDensity) {
+    throw new BlastInputError('Density of rock is too high. Enter it in t/m³, for example 2.7.');
+  }
+  return inRange(v.volume * v.densityTm3);
+}
+
 /**
  * Highest explosive density accepted, g/cc. Blasting explosives are well below
  * it (cast boosters reach about 1.6), so a larger number is a unit mistake,

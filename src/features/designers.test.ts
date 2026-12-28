@@ -33,6 +33,7 @@ const bench = (changes: Partial<BenchForm> = {}) =>
 test('a bench design survives saving and opening', () => {
   const form = {
     ...exampleBenchForm(),
+    parameters: { ...emptyBenchForm().parameters, burden: '3', deck: '0', rockDensity: '2.7' },
     start: 'bottomMiddle',
     rightExtra: '9',
     charge: '62.5',

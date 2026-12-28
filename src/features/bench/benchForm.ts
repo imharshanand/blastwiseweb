@@ -1,11 +1,15 @@
 import {
   analyseBench,
   BlastInputError,
+  blastParameterNames,
   createBenchDesign,
   createDelayPlan,
   isMiddle,
+  mapBlastParameters,
   type BenchAnalysis,
   type BenchDesign,
+  type BlastParameter,
+  type BlastParameters,
   type StartPoint,
 } from '../../core';
 import { createDesigner } from '../../shared/designer';
@@ -14,6 +18,7 @@ import { parseNumber, parseWhole } from '../../shared/numbers';
 
 /** Everything typed on the bench page, exactly as typed. */
 export interface BenchForm {
+  readonly parameters: Readonly<Record<BlastParameter, string>>;
   readonly holes: string;
   readonly within: string;
   /** The id keeps each field's place when another row is removed. */
@@ -33,6 +38,7 @@ export interface BenchForm {
 export const rowDelay = (value: string) => ({ id: crypto.randomUUID(), value });
 
 export const emptyBenchForm = (): BenchForm => ({
+  parameters: mapBlastParameters(() => ''),
   holes: '',
   within: '',
   rowDelays: [rowDelay('')],
@@ -61,6 +67,7 @@ export function benchFormFrom(design: BenchDesign): BenchForm {
   const { plan } = design;
   const text = (value: number | null) => (value === null ? '' : exact(value));
   return {
+    parameters: mapBlastParameters((key) => text(design.parameters?.[key] ?? null)),
     holes: exact(plan.holesPerRow),
     within: exact(plan.delayWithinRow),
     rowDelays: plan.delaysBetweenRows.map((delay) => rowDelay(exact(delay))),
@@ -78,6 +85,10 @@ export function benchFormFrom(design: BenchDesign): BenchForm {
 }
 
 export const useBenchDesigner = createDesigner(emptyBenchForm());
+
+/** The parameters typed so far. Fields that do not hold a number count as missing. */
+export const readParameters = (texts: BenchForm['parameters']): BlastParameters =>
+  mapBlastParameters((key) => parseNumber(texts[key]));
 
 /** Either the finished layout or why there is none, so nothing outdated shows. */
 export type BenchResult =
@@ -117,6 +128,9 @@ export function readBenchForm(form: BenchForm): BenchResult {
         start: form.start,
         rightSideExtra: whole(extra, 'Extra delay'),
       }),
+      parameters: mapBlastParameters((key) =>
+        optional(form.parameters[key], blastParameterNames[key]),
+      ),
       chargePerHole: optional(form.charge, 'Charge per hole'),
       distance: optional(form.distance, 'Distance'),
       siteK: optional(form.siteK, 'Site constant K'),

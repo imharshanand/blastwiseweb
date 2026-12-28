@@ -1,4 +1,10 @@
-import type { BenchAnalysis, StartPoint } from '../../core';
+import {
+  blastParameterNames,
+  mapBlastParameters,
+  type BenchAnalysis,
+  type BlastParameter,
+  type StartPoint,
+} from '../../core';
 import { exact, kilograms } from '../../shared/format';
 
 export const startNames: Record<StartPoint, string> = {
@@ -9,6 +15,26 @@ export const startNames: Record<StartPoint, string> = {
   bottomMiddle: 'bottom middle',
   bottomRight: 'bottom right',
 };
+
+const parameterUnits: Record<BlastParameter, string> = {
+  holeDiameterMm: 'mm',
+  chargeDiameterMm: 'mm',
+  densityGcc: 'g/cc',
+  burden: 'm',
+  spacing: 'm',
+  benchHeight: 'm',
+  subgrade: 'm',
+  deck: 'm',
+  stemming: 'm',
+  rockDensity: 't/m³',
+};
+
+export const parameterFields = mapBlastParameters((key) => ({
+  label: blastParameterNames[key],
+  unit: parameterUnits[key],
+  /** Counts as 0 when empty. */
+  optional: key === 'subgrade' || key === 'deck',
+}));
 
 export const vibrationNote =
   'With best-fit K and b, about half of blasts exceed the prediction. To check a limit, use constants from the upper 95% line.';

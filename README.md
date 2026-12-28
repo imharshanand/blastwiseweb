@@ -9,7 +9,7 @@ qualified blasting engineer must check every design.
 ## What it does
 
 - Calculators: blast design, rock volume, linear charge density, ground vibration
-- Bench layouts: firing order, overlaps, charge per delay, predicted vibration
+- Bench layouts: blast design parameters, firing order, overlaps, charge per delay, predicted vibration
 - Tunnel rounds: V-cut in a D-shaped tunnel, hole distances, charges, delays
 - Reference tables with their sources and known doubts
 - Reports (PDF, print), pictures (PNG) and animations (GIF)

@@ -17,6 +17,7 @@ import { Section } from '../../shared/layout';
 import { rowDelay, useBenchDesigner, type BenchForm } from './benchForm';
 import { vibrationNote } from './benchText';
 import { LimitPicker } from './LimitPicker';
+import { ParameterSections } from './ParameterSections';
 
 const starts = [
   ['topLeft', ArrowDownRight, 'Top left'],
@@ -34,6 +35,8 @@ export function BenchInputs() {
 
   return (
     <>
+      <ParameterSections />
+
       <Section title="Pattern">
         <StepperField
           label="Holes per row"

@@ -103,6 +103,56 @@ test('bench: design, limit, save, reopen, change and export', async ({ page }) =
   expect(animation.bytes.subarray(0, 6).toString()).toBe('GIF89a');
 });
 
+test('bench: blast design parameters come first, feed the charge and are saved', async ({
+  page,
+}) => {
+  await open(page, 'layout/bench');
+  await expect(page.locator('.designer-inputs h2')).toHaveText([
+    'Blast design parameters',
+    'Linear charge density',
+    'Explosive per hole',
+    'Volume of rock',
+    'Density of rock',
+    'Pattern',
+    'Start firing from',
+    'Delay between rows',
+    'Timing check',
+    'Charge and vibration (optional)',
+  ]);
+  await page.getByRole('button', { name: 'Try an example' }).click();
+  const values = {
+    'Hole diameter': '115',
+    'Explosive diameter': '100',
+    'Explosive density': '1.2',
+    Burden: '3',
+    Spacing: '4',
+    'Bench height': '10',
+    Subgrade: '1',
+    Deck: '0.5',
+    Stemming: '2.5',
+    'Density of rock': '2.5',
+  };
+  for (const [label, value] of Object.entries(values)) await page.getByLabel(label).fill(value);
+  for (const result of ['11 m', '9.425 kg/m', '75.398 kg', '120 m³', '300 t', '0.628 kg/m³']) {
+    await expect(page.getByText(result, { exact: true })).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Use 75.398 kg' }).click();
+  await expect(page.getByLabel('Charge per hole')).toHaveValue('75.398');
+  const report = await exported(page, 'Download report (PDF)');
+  expect(report.bytes.subarray(0, 5).toString()).toBe('%PDF-');
+
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByLabel('Name').fill('South wall');
+  await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+  await page.reload();
+  await page.getByRole('link', { name: 'Saved designs' }).click();
+  await page
+    .getByRole('button', { name: /South wall/ })
+    .first()
+    .click();
+  await expect(page.getByLabel('Density of rock')).toHaveValue('2.5');
+});
+
 test('bench: clicking a hole describes it, and playback ends at rest', async ({ page }) => {
   await open(page, 'layout/bench');
   await page.getByRole('button', { name: 'Try an example' }).click();
